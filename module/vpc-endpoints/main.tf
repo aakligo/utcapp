@@ -28,16 +28,6 @@ resource "aws_vpc_security_group_ingress_rule" "https_from_app" {
   description = "Allow HTTPS from application EC2 instances"
 }
 
-# Allow outbound traffic from endpoint ENIs
-resource "aws_vpc_security_group_egress_rule" "outbound" {
-  security_group_id = aws_security_group.endpoints.id
-
-  ip_protocol = "-1"
-  cidr_ipv4   = "0.0.0.0/0"
-
-  description = "Allow outbound traffic"
-}
-
 # AWS Systems Manager interface endpoints
 locals {
   ssm_services = toset([
