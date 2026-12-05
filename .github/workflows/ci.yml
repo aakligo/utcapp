@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   validate:
@@ -23,7 +24,7 @@ jobs:
           python-version: "3.9"
 
       - name: Check Python syntax
-        run: python -m py_compile module/compute/app.py
+        run: python -m py_compile module/compute/app.py scripts/verify-network.py
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4
@@ -38,3 +39,21 @@ jobs:
       - name: Validate Terraform
         working-directory: envs/dev
         run: terraform validate -no-color
+
+      - name: Configure AWS credentials
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+          allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
+          role-session-name: utcapp-net004
+          mask-aws-account-id: true
+
+      - name: Verify AWS identity
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        run: aws sts get-caller-identity
+
+      - name: Run automated network verification
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        run: python scripts/verify-network.py --vpc-id vpc-059a8fa584fd73f63
