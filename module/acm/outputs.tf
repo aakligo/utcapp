@@ -7,7 +7,7 @@
 # The ALB HTTPS listener will use this ARN
 output "certificate_arn" {
   description = "ARN of the ACM SSL/TLS certificate"
-  value       = aws_acm_certificate.this.arn
+  value       = aws_acm_certificate_validation.this.certificate_arn
 }
 
 # Export the certificate domain name
