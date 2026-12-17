@@ -92,10 +92,12 @@ module "compute" {
   # DB-001: RDS PostgreSQL secret
   db_secret_arn = local.effective_enable_rds ? data.aws_secretsmanager_secret.db_app[0].arn : ""
 
-  db_host          = local.effective_enable_rds ? split(":", module.database[0].db_endpoint)[0] : ""
-  min_size         = 0
-  desired_capacity = local.effective_desired_capacity
-  max_size         = 3
+  db_host            = local.effective_enable_rds ? split(":", module.database[0].db_endpoint)[0] : ""
+  min_size           = local.effective_min_size
+  desired_capacity   = local.effective_desired_capacity
+  enable_cpu_scaling = local.effective_enable_cpu_scaling
+  cpu_target_value   = var.cpu_target_value
+  max_size           = 3
 
 
   target_group_arns = local.effective_enable_alb ? [module.alb[0].target_group_arn] : []

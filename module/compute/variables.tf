@@ -98,3 +98,21 @@ variable "homepage_etag" {
   type        = string
   default     = ""
 }
+
+# CMP-001: CPU-based automatic scaling
+variable "enable_cpu_scaling" {
+  description = "Enable CPU target tracking scaling"
+  type        = bool
+  default     = false
+}
+
+variable "cpu_target_value" {
+  description = "Target average CPU utilization percentage"
+  type        = number
+  default     = 50
+
+  validation {
+    condition     = var.cpu_target_value > 0 && var.cpu_target_value <= 100
+    error_message = "CPU target must be greater than 0 and at most 100."
+  }
+}
